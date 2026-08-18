@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board | Task Manager</title>
+    <link rel="stylesheet" href="assets/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark kanban-navbar">
+        <div class="container">
+            <div class="navbar-brand d-flex align-items-center gap-3">
+                <i class="fa-solid fa-xl fa-table-columns"></i>
+                <span class="fs-xxl">Kanban</span>
+            </div>
+            <button id="addTaskBtn" class="add-task-btn d-flex align-items-center justify-content-center">
+                <i class="fa-solid fa-plus fs-xl"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Kanban Board -->
+    <main class="container py-5">
+        <div class="row g-4">
+
+            <!-- To Do -->
+            <div class="col-12 col-lg-4">
+                <div class="kanban-column p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div
+                            class="column-icon todo-icon d-flex align-items-center justify-content-center flex-shrink-0">
+                            <i class="fa-solid fa-clipboard-list fs-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="fs-xl fw-semibold mb-0">To Do</h3>
+                            <p class="fs-sm mb-0 mt-1"><span id="todoCounter">0</span> tasks</p>
+                        </div>
+                    </div>
+                    <div id="todoTasks"></div>
+                    <div id="todoEmpty"
+                        class="empty-state d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fa-regular fa-folder-open empty-icon fs-3xl mb-3"></i>
+                        <h5 class="fs-md fw-medium mb-0">No tasks yet</h5>
+                        <p class="fs-sm mt-1 mb-0">Click + to add one</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In Progress -->
+            <div class="col-12 col-lg-4">
+                <div class="kanban-column p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div
+                            class="column-icon progress-icon d-flex align-items-center justify-content-center flex-shrink-0">
+                            <i class="fa-solid fa-spinner fs-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="fs-xl fw-semibold mb-0">In Progress</h3>
+                            <p class="fs-sm mb-0 mt-1"><span id="progressCounter">0</span> tasks</p>
+                        </div>
+                    </div>
+                    <div id="progressTasks"></div>
+                    <div id="progressEmpty" class="empty-state d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fa-regular fa-folder-open empty-icon fs-3xl mb-3"></i>
+                        <h5 class="fs-md fw-medium mb-0">No tasks yet</h5>
+                        <p class="fs-sm mt-1 mb-0">Click + to add one</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completed -->
+            <div class="col-12 col-lg-4">
+                <div class="kanban-column p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div
+                        class="column-icon completed-icon d-flex align-items-center justify-content-center flex-shrink-0">
+                        <i class="fa-solid fa-check fs-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="fs-xl fw-semibold mb-0">Completed</h3>
+                        <p class="fs-sm mb-0 mt-1"><span id="completedCounter">0</span> tasks</p>
+                    </div>
+                </div>
+                <div id="completedTasks"></div>
+                    <div id="completedEmpty" class="empty-state d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fa-regular fa-folder-open empty-icon fs-3xl mb-3"></i>
+                        <h5 class="fs-md fw-medium mb-0">No tasks yet</h5>
+                        <p class="fs-sm mt-1 mb-0">Click + to add one</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Task -->
+    <div id="taskOverlay" class="task-overlay d-flex justify-content-center align-items-center d-none">
+        <div class="task-form bg-white rounded-4 shadow p-4">
+            <!-- Header -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 class="fs-xl fw-semibold mb-0">Create New Task</h2>
+                <button id="closeTaskBtn" class="p-2 d-flex justify-content-center align-items-center">
+                    <i class="fa-solid fa-xmark fs-lg"></i>
+                </button>
+            </div>
+            <!-- Task Title -->
+            <div class="mb-3">
+                <label class="form-label fs-md fw-medium">
+                    <i class="fa-solid fa-heading me-2"></i>Task Title
+                    <span class="text-danger">*</span>
+                </label>
+                <input id="taskTitle" type="text" class="form-control fs-md p-2" placeholder="What needs to be done?">
+                <p id="titleError" class="text-danger fs-xs mt-1 d-none">Title must be at least 3 characters</p>
+            </div>
+            <!-- Priority + Due Date -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label fs-md fw-medium">
+                        <i class="fa-solid fa-flag me-2"></i>Priority
+                    </label>
+                    <select id="taskPriority" class="form-select fs-md">
+                        <option>Low</option>
+                        <option selected>Medium</option>
+                        <option>High</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label fs-md fw-medium">
+                        <i class="fa-regular fa-calendar me-2"></i>Due Date
+                    </label>
+                    <input id="taskDueDate" type="date" class="form-control fs-md">
+                </div>
+            </div>
+            <!-- Description -->
+            <div class="mb-2">
+                <label class="form-label fs-md fw-medium">
+                    <i class="fa-solid fa-align-left me-2"></i>Description
+                </label>
+                <textarea id="taskDescription" class="form-control fs-md" rows="4" maxlength="500"
+                    placeholder="Add more details about this task..."></textarea>
+            </div>
+            <div class="text-end mb-3">
+                <span id="descriptionCount" class="fs-sm">0/500</span>
+            </div>
+            <!-- Buttons -->
+            <div class="d-flex gap-3">
+                <button id="cancelTaskBtn" class="cancel-btn fs-md w-50">Cancel</button>
+                <button id="addTaskSubmitBtn" class="add-modal-btn fs-md fw-semibold w-50">
+                    <i class="fa-solid fa-plus me-2"></i>Add Task
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer d-flex align-items-center justify-content-center">
+        <p class="fs-md mb-0">Made with<i class="fa-solid fa-heart mx-1"></i>by Route Academy</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="./assets/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
